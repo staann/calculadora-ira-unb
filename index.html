@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de IRA - UnB</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="unb_logo.png">
+
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f0f2f5;
+        }
+        
+        .header-unb {
+            background-color: #fff;
+            border-bottom: 1px solid #e0e0e0;
+            padding: 15px 0;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            border: none;
+            border-radius: 1rem;
+            transition: transform 0.2s;
+        }
+
+        /* Degradê UnB */
+        .bg-unb-gradient {
+            background: linear-gradient(135deg, #003366 0%, #008542 100%);
+            color: white;
+        }
+
+        .btn-primary {
+            background-color: #003366;
+            border-color: #003366;
+        }
+        
+        .btn-primary:hover {
+            background-color: #002244;
+        }
+
+        .table-hover tbody tr:hover {
+            background-color: #f1f7ff;
+        }
+        
+        .badge-mencao {
+            font-size: 0.9rem;
+            width: 45px;
+        }
+    </style>
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+    <header class="header-unb shadow-sm">
+        <div class="container d-flex justify-content-between align-items-center">
+            <img src="logo_unb_oficial_2025.png" alt="Logo UnB" height="50">
+        </div>
+    </header>
+
+    <div class="container flex-grow-1">
+        <div class="row">
+            
+            <div class="col-lg-4 mb-4">
+                
+                <div class="card bg-unb-gradient shadow mb-4 text-center">
+                    <div class="card-body py-4">
+                        <h6 class="text-uppercase letter-spacing-2 opacity-75 mb-2">Índice de Rendimento Acadêmico</h6>
+                        <h1 class="display-3 fw-bold mb-0" id="display-ira">0.0000</h1>
+
+                    </div>
+                </div>
+
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title text-primary mb-3"><i class="bi bi-plus-circle-fill"></i> Nova Matéria</h5>
+                        
+                        <form id="form-materia" onsubmit="adicionarMateria(event)" class="row g-2">
+                            
+                            <div class="col-12">
+                                <label class="form-label small text-muted">
+                                    Nome da Disciplina <span class="badge bg-light text-secondary border ms-1">Opcional</span>
+                                </label>
+                                <input type="text" class="form-control" id="input-nome" placeholder="Ex: Computação Gráfica">
+                            </div>
+
+                            <div class="col-4">
+                                <label class="form-label small text-muted">Semestre</label>
+                                <select class="form-select" id="input-semestre" required>
+                                    <option value="" selected disabled>Semestre</option>
+                                    <script>
+                                        for(let i=1; i<=16; i++) document.write(`<option value="${i}">${i}º</option>`);
+                                    </script>
+                                </select>
+                            </div>
+
+                            <div class="col-4">
+                                <label class="form-label small text-muted">Créditos</label>
+                                <select class="form-select" id="input-carga" required>
+                                    <option value="" selected disabled>Horas</option>
+                                    <option value="15">15h</option>
+                                    <option value="30">30h</option>
+                                    <option value="45">45h</option>
+                                    <option value="60">60h</option>
+                                    <option value="90">90h</option>
+                                </select>
+                            </div>
+
+                            <div class="col-4">
+                                <label class="form-label small text-muted">Menção</label>
+                                <select class="form-select" id="input-mencao" required>
+                                    <option value="" selected disabled>Nota</option>
+                                    <option value="SS">SS</option>
+                                    <option value="MS">MS</option>
+                                    <option value="MM">MM</option>
+                                    <option value="MI">MI</option>
+                                    <option value="II">II</option>
+                                    <option value="SR">SR</option>
+                                </select>
+                            </div>
+
+                            <div class="col-12 mt-3">
+                                <button type="submit" class="btn btn-primary w-100 fw-bold shadow-sm">
+                                    Adicionar ao Histórico
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+                        <h5 class="card-title m-0 text-dark"><i class="bi bi-journal-bookmark"></i> Histórico Detalhado</h5>
+                        <button onclick="limparHistorico()" class="btn btn-sm btn-outline-secondary" title="Apagar tudo">Limpar Tudo</button>
+                    </div>
+                    
+                    <div class="card-body p-0">
+                        <div id="empty-state" class="d-none text-center p-5 text-muted">
+                            <i class="bi bi-clipboard-data display-4"></i>
+                            <p class="mt-3">Seu histórico está vazio.<br>Adicione disciplinas para calcular seu IRA.</p>
+                        </div>
+
+                        <div class="table-responsive" id="table-container">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="ps-4">Sem.</th>
+                                        <th>Disciplina</th>
+                                        <th>Carga</th>
+                                        <th class="text-center">Menção</th>
+                                        <th class="text-end pe-4">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabela-corpo">
+                                    </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="py-4 mt-auto text-center text-secondary border-top bg-white">
+        <div class="container">
+            <small>Desenvolvido por <strong>Gustavo Choueiri</strong> &copy; 2025</small>
+        </div>
+    </footer>
+
+    <script>
+        // Configurações Globais (Igual ao seu Python)
+        const MAPA_MENCOES = {'SS': 5, 'MS': 4, 'MM': 3, 'MI': 2, 'II': 1, 'SR': 0};
+        const MAPA_CREDITOS = {'90': 6, '60': 4, '45': 3, '30': 2, '15': 1};
+
+        // Carrega matérias salvas ou cria lista vazia
+        let materias = JSON.parse(localStorage.getItem('materias_unb')) || [];
+
+        // Inicializa a tela
+        atualizarInterface();
+
+        // Função chamada ao enviar o formulário
+        function adicionarMateria(event) {
+            event.preventDefault(); // Impede a página de recarregar
+
+            // Captura os valores
+            const nomeInput = document.getElementById('input-nome').value;
+            const nome = nomeInput.trim() !== "" ? nomeInput : "Disciplina Indefinida";
+            const semestre = parseInt(document.getElementById('input-semestre').value);
+            const carga = document.getElementById('input-carga').value;
+            const mencao = document.getElementById('input-mencao').value;
+
+            // Cria o objeto
+            const novaMateria = { nome, semestre, carga, mencao };
+
+            // Salva na lista e atualiza
+            materias.push(novaMateria);
+            salvarEAtualizar();
+            
+            // Limpa o formulário (mantendo o foco no nome)
+            document.getElementById('form-materia').reset();
+            document.getElementById('input-nome').focus();
+        }
+
+        // Função para remover uma matéria específica
+        function removerMateria(index) {
+            materias.splice(index, 1);
+            salvarEAtualizar();
+        }
+
+        // Função para limpar tudo
+        function limparHistorico() {
+            if(confirm("Tem certeza que deseja apagar todo o histórico?")) {
+                materias = [];
+                salvarEAtualizar();
+            }
+        }
+
+        // Salva no LocalStorage e roda a renderização
+        function salvarEAtualizar() {
+            localStorage.setItem('materias_unb', JSON.stringify(materias));
+            atualizarInterface();
+        }
+
+        // Função Principal: Calcula IRA e Desenha a Tabela
+        function atualizarInterface() {
+            const tbody = document.getElementById('tabela-corpo');
+            const displayIra = document.getElementById('display-ira');
+            const emptyState = document.getElementById('empty-state');
+            const tableContainer = document.getElementById('table-container');
+
+            // Limpa tabela atual
+            tbody.innerHTML = '';
+
+            let numerador = 0;
+            let denominador = 0;
+
+            // Controle de Exibição (Lista vazia vs Lista cheia)
+            if (materias.length === 0) {
+                emptyState.classList.remove('d-none');
+                tableContainer.classList.add('d-none');
+                displayIra.innerText = "0.0000";
+                return;
+            } else {
+                emptyState.classList.add('d-none');
+                tableContainer.classList.remove('d-none');
+            }
+
+            // Loop para criar linhas e calcular
+            materias.forEach((materia, index) => {
+                // Cálculos
+                const valorMencao = MAPA_MENCOES[materia.mencao];
+                const qtdCreditos = MAPA_CREDITOS[materia.carga];
+                
+                numerador += valorMencao * qtdCreditos * materia.semestre;
+                denominador += qtdCreditos * materia.semestre;
+
+                // Definir cor da badge
+                let corBadge = 'bg-danger';
+                if (['SS', 'MS'].includes(materia.mencao)) corBadge = 'bg-success';
+                else if (materia.mencao === 'MM') corBadge = 'bg-warning text-dark';
+
+                // Criar linha HTML
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="ps-4 text-muted fw-bold">${materia.semestre}º</td>
+                    <td class="fw-medium">${materia.nome}</td>
+                    <td class="text-muted small">${materia.carga}h</td>
+                    <td class="text-center">
+                        <span class="badge ${corBadge} badge-mencao">${materia.mencao}</span>
+                    </td>
+                    <td class="text-end pe-4">
+                        <button onclick="removerMateria(${index})" class="btn btn-link text-danger p-0" title="Remover">
+                            <i class="bi bi-trash3"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            // Atualiza o IRA na tela
+            const ira = denominador === 0 ? 0 : (numerador / denominador);
+            displayIra.innerText = ira.toFixed(4);
+        }
+    </script>
+</body>
+</html>
